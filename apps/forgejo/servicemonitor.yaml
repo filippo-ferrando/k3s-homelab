@@ -1,0 +1,21 @@
+# Prometheus scrapes Forgejo /metrics with the bearer token from forgejo-metrics-token.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: forgejo
+  namespace: forgejo
+  annotations:
+    argocd.argoproj.io/sync-wave: "6"
+spec:
+  selector:
+    matchLabels:
+      app: forgejo
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 60s
+      authorization:
+        type: Bearer
+        credentials:
+          name: forgejo-metrics-token
+          key: token

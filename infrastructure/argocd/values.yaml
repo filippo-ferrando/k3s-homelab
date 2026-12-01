@@ -4,3 +4,31 @@ configs:
   params:
     # TLS terminates at Traefik, so argocd-server must serve plain HTTP
     server.insecure: true
+
+# Prometheus scraping (Grafana "7. Platform / Argo CD" dashboard). The chart already
+# creates the metrics Services; this adds the ServiceMonitors.
+controller:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+server:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+repoServer:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+applicationSet:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+notifications:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true

@@ -81,6 +81,14 @@ spec:
                   key: smtp-password
             - name: FORGEJO__actions__DEFAULT_ACTIONS_URL
               value: https://github.com
+            # Prometheus /metrics, protected by a bearer token (the route is public)
+            - name: FORGEJO__metrics__ENABLED
+              value: "true"
+            - name: FORGEJO__metrics__TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: forgejo-metrics-token
+                  key: token
           resources:
             limits:
               memory: 2Gi

@@ -1,0 +1,992 @@
+# Managed by GitOps, picked up by the Grafana sidecar (label grafana_dashboard, monitoring namespace).
+# Folder: annotation grafana_folder. Edits made in the Grafana UI are lost on restart:
+# export the JSON and update this file instead. Index: infrastructure/kube-prometheus-stack/README.md
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-homelab-services
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+  annotations:
+    grafana_folder: 8. Applications
+data:
+  services.json: |
+    {
+      "uid": "homelab-services",
+      "title": "Services Overview",
+      "description": "",
+      "tags": [
+        "homelab-sector",
+        "homelab",
+        "applications"
+      ],
+      "editable": true,
+      "graphTooltip": 1,
+      "liveNow": false,
+      "links": [
+        {
+          "title": "Homelab",
+          "type": "dashboards",
+          "tags": [
+            "homelab-sector"
+          ],
+          "asDropdown": true,
+          "includeVars": false,
+          "keepTime": true,
+          "targetBlank": false,
+          "icon": "external link"
+        }
+      ],
+      "schemaVersion": 41,
+      "timezone": "browser",
+      "fiscalYearStartMonth": 0,
+      "time": {
+        "from": "now-6h",
+        "to": "now"
+      },
+      "refresh": "30s",
+      "timepicker": {
+        "refresh_intervals": [
+          "5s",
+          "10s",
+          "30s",
+          "1m",
+          "5m",
+          "15m",
+          "30m",
+          "1h",
+          "2h",
+          "1d"
+        ],
+        "hidden": false
+      },
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "templating": {
+        "list": [
+          {
+            "name": "DS_PROMETHEUS",
+            "type": "datasource",
+            "query": "prometheus",
+            "label": "Prometheus",
+            "current": {
+              "text": "Prometheus",
+              "value": "Prometheus"
+            },
+            "regex": "",
+            "hide": 0,
+            "refresh": 1,
+            "includeAll": false,
+            "multi": false
+          },
+          {
+            "name": "Filters",
+            "type": "adhoc",
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "filters": [],
+            "baseFilters": [],
+            "hide": 0
+          }
+        ]
+      },
+      "panels": [
+        {
+          "title": "Applications",
+          "description": "Click a namespace to open Service Detail. Request metrics come from Traefik, PVC stats only from Longhorn volumes.",
+          "type": "table",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 13
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "green"
+                  }
+                ]
+              },
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "inspect": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CPU"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "cores"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Memory"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "bytes"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PVC max %"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Req/s"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "reqps"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "5xx %"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "p95"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Not ready"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "green"
+                        },
+                        {
+                          "value": 1,
+                          "color": "red"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Restarts 24h"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "green"
+                        },
+                        {
+                          "value": 1,
+                          "color": "orange"
+                        },
+                        {
+                          "value": 5,
+                          "color": "red"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PVC max %"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "green"
+                        },
+                        {
+                          "value": 75,
+                          "color": "orange"
+                        },
+                        {
+                          "value": 85,
+                          "color": "red"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "5xx %"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "green"
+                        },
+                        {
+                          "value": 1,
+                          "color": "orange"
+                        },
+                        {
+                          "value": 5,
+                          "color": "red"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "namespace"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open",
+                        "url": "/d/homelab-service-detail?var-namespace=${__value.raw}&${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true,
+            "footer": {
+              "show": false
+            }
+          },
+          "targets": [
+            {
+              "editorMode": "code",
+              "expr": "sum by (namespace) (kube_pod_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Running\"}) or sum by (namespace) (kube_namespace_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Active\"}) * 0",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "editorMode": "code",
+              "expr": "sum by (namespace) ((kube_pod_status_ready{condition=\"false\",namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\"} == 1) and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running|Failed\"} == 1)) or sum by (namespace) (kube_namespace_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Active\"}) * 0",
+              "legendFormat": "__auto",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "editorMode": "code",
+              "expr": "round(sum by (namespace) (increase(kube_pod_container_status_restarts_total{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\"}[24h]))) or sum by (namespace) (kube_namespace_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Active\"}) * 0",
+              "legendFormat": "__auto",
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "editorMode": "code",
+              "expr": "sum by (namespace) (rate(container_cpu_usage_seconds_total{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",container!=\"\",container!=\"POD\"}[5m]))",
+              "legendFormat": "__auto",
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "editorMode": "code",
+              "expr": "sum by (namespace) (container_memory_working_set_bytes{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",container!=\"\",container!=\"POD\"})",
+              "legendFormat": "__auto",
+              "refId": "E",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "editorMode": "code",
+              "expr": "max by (namespace) (100 * kubelet_volume_stats_used_bytes{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\"} / kubelet_volume_stats_capacity_bytes{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\"})",
+              "legendFormat": "__auto",
+              "refId": "F",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "editorMode": "code",
+              "expr": "sum by (namespace) (label_replace(sum by (exported_service) (rate(traefik_service_requests_total[5m])), \"namespace\", \"$1\", \"exported_service\", \"(anvil-website|longhorn-system|forgejo-runner|cert-manager|kube-system|[^-]+)-.*\")) and on (namespace) sum by (namespace) (kube_namespace_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Active\"}) * 0",
+              "legendFormat": "__auto",
+              "refId": "G",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "editorMode": "code",
+              "expr": "100 * sum by (namespace) (label_replace(sum by (exported_service) (rate(traefik_service_requests_total{code=~\"5..\"}[5m])), \"namespace\", \"$1\", \"exported_service\", \"(anvil-website|longhorn-system|forgejo-runner|cert-manager|kube-system|[^-]+)-.*\")) / clamp_min(sum by (namespace) (label_replace(sum by (exported_service) (rate(traefik_service_requests_total[5m])), \"namespace\", \"$1\", \"exported_service\", \"(anvil-website|longhorn-system|forgejo-runner|cert-manager|kube-system|[^-]+)-.*\")), 1e-9) and on (namespace) sum by (namespace) (kube_namespace_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Active\"}) * 0",
+              "legendFormat": "__auto",
+              "refId": "H",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            },
+            {
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (namespace, le) (label_replace(sum by (exported_service, le) (rate(traefik_service_request_duration_seconds_bucket[5m])), \"namespace\", \"$1\", \"exported_service\", \"(anvil-website|longhorn-system|forgejo-runner|cert-manager|kube-system|[^-]+)-.*\"))) and on (namespace) sum by (namespace) (kube_namespace_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Active\"}) * 0",
+              "legendFormat": "__auto",
+              "refId": "I",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": false,
+              "instant": true,
+              "format": "table"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value #A": "Running pods",
+                  "Value #B": "Not ready",
+                  "Value #C": "Restarts 24h",
+                  "Value #D": "CPU",
+                  "Value #E": "Memory",
+                  "Value #F": "PVC max %",
+                  "Value #G": "Req/s",
+                  "Value #H": "5xx %",
+                  "Value #I": "p95"
+                },
+                "indexByName": {}
+              }
+            }
+          ],
+          "links": [],
+          "id": 1
+        },
+        {
+          "title": "Requests by application",
+          "description": "",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 13,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "unit": "reqps",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "green"
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "editorMode": "code",
+              "expr": "sum by (namespace) (label_replace(sum by (exported_service) (rate(traefik_service_requests_total[5m])), \"namespace\", \"$1\", \"exported_service\", \"(anvil-website|longhorn-system|forgejo-runner|cert-manager|kube-system|[^-]+)-.*\")) and on (namespace) sum by (namespace) (kube_namespace_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Active\"}) * 0",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": true,
+              "instant": false
+            }
+          ],
+          "transformations": [],
+          "links": [],
+          "id": 2
+        },
+        {
+          "title": "p95 latency by application",
+          "description": "",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 13,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "unit": "s",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "green"
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "editorMode": "code",
+              "expr": "histogram_quantile(0.95, sum by (namespace, le) (label_replace(sum by (exported_service, le) (rate(traefik_service_request_duration_seconds_bucket[5m])), \"namespace\", \"$1\", \"exported_service\", \"(anvil-website|longhorn-system|forgejo-runner|cert-manager|kube-system|[^-]+)-.*\"))) and on (namespace) sum by (namespace) (kube_namespace_status_phase{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",phase=\"Active\"}) * 0",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": true,
+              "instant": false
+            }
+          ],
+          "transformations": [],
+          "links": [],
+          "id": 3
+        },
+        {
+          "title": "Memory by application",
+          "description": "",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 21,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "unit": "bytes",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "green"
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "editorMode": "code",
+              "expr": "sum by (namespace) (container_memory_working_set_bytes{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",container!=\"\",container!=\"POD\"})",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": true,
+              "instant": false
+            }
+          ],
+          "transformations": [],
+          "links": [],
+          "id": 4
+        },
+        {
+          "title": "CPU by application",
+          "description": "",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 21,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "unit": "cores",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "green"
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "editorMode": "code",
+              "expr": "sum by (namespace) (rate(container_cpu_usage_seconds_total{namespace=~\"anvil-website|filebrowser|forgejo|forgejo-runner|hedgedoc|jellyfin|librephoto|minecraft|portfolio|renovate|romm|vaultwarden|vibravid\",container!=\"\",container!=\"POD\"}[5m]))",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": true,
+              "instant": false
+            }
+          ],
+          "transformations": [],
+          "links": [],
+          "id": 5
+        },
+        {
+          "title": "Database size by application",
+          "description": "",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 29,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "unit": "bytes",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "green"
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "editorMode": "code",
+              "expr": "sum by (datname) (cnpg_pg_database_size_bytes{datname!~\"postgres|template.*\"})",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": true,
+              "instant": false
+            }
+          ],
+          "transformations": [],
+          "links": [],
+          "id": 6
+        },
+        {
+          "title": "Database connections by application",
+          "description": "",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 29,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "green"
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "lineInterpolation": "linear",
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "editorMode": "code",
+              "expr": "sum by (datname) (cnpg_backends_total{datname!=\"\"})",
+              "legendFormat": "__auto",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "range": true,
+              "instant": false
+            }
+          ],
+          "transformations": [],
+          "links": [],
+          "id": 7
+        }
+      ]
+    }

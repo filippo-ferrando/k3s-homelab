@@ -1,4 +1,5 @@
-# Public, anonymized copy of dashboard-homelab-overview.yaml, shared externally via
+# Public, anonymized dashboard (derived from the former single overview dashboard, now split
+# into dashboards/), shared externally via
 # Grafana "Shared dashboards" and exposed through ingressroute-public.yaml.
 # Every query aggregates away instance/IP, node, host, namespace, pod, PVC, volume
 # and database labels: the public API returns full series labels even when the legend hides them.

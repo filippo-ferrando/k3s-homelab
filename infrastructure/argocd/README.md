@@ -10,10 +10,10 @@ Argo CD manages **itself** through the [`argo-cd` Helm chart](https://github.com
 | File | Wave | Description |
 |---|---|---|
 | `application.yaml` | -5 | Argo CD Application `argocd` for the `argo-cd` chart, with values from this repo. Uses `ServerSideApply` (the ApplicationSet CRD is too large for client-side apply) and `selfHeal`. **No prune** and **no resources finalizer**, so neither a broken render nor deleting this Application can remove Argo CD or its CRDs. |
-| `values.yaml` | - | `configs.cm.url` and `server.insecure: true` (TLS terminates at Traefik, so argocd-server serves plain HTTP). |
+| `values.yaml` | - | `configs.cm.url` and `server.insecure: true` (TLS terminates at Traefik, so argocd-server serves plain HTTP). Metrics and ServiceMonitors for the controller, server, repo server, ApplicationSet and notifications controllers (Grafana "Argo CD" dashboard). The chart renders the ServiceMonitors only when the `monitoring.coreos.com/v1` API exists, so the Ansible bootstrap install skips them. |
 | `argocd-ingress.yaml` | 2 | IngressRoute on `websecure` for the UI. |
 | `certificate.yaml` | 2 | cert-manager Certificate `argocd-internal-tls`. |
-| `networkpolicy.yaml` | 2 | Ingress only from the `argocd` namespace and Traefik. The chart adds its own per-component NetworkPolicies on top. |
+| `networkpolicy.yaml` | 2 | Ingress only from the `argocd` namespace, Traefik and Prometheus (metrics). The chart adds its own per-component NetworkPolicies on top. |
 
 ## Upgrading
 

@@ -8,15 +8,32 @@ metadata:
   namespace: monitoring
   labels:
     grafana_dashboard: "1"
+  annotations:
+    grafana_folder: "8. Applications"
 data:
   kubecraft.json: |
     {
       "uid": "kubecraft-overview",
       "title": "kubecraft",
       "tags": [
+        "homelab-sector",
         "kubecraft",
         "minecraft",
         "homelab"
+      ],
+      "links": [
+        {
+          "title": "Homelab",
+          "type": "dashboards",
+          "tags": [
+            "homelab-sector"
+          ],
+          "asDropdown": true,
+          "includeVars": false,
+          "keepTime": true,
+          "targetBlank": false,
+          "icon": "external link"
+        }
       ],
       "timezone": "browser",
       "editable": true,

@@ -7,7 +7,7 @@ The external VM runner stays registered with the same label. A job runs on which
 - **Namespace:** `forgejo-runner` (PSS enforce `privileged`, warn `restricted`)
 - **Runner:** `code.forgejo.org/forgejo/runner` 13, one shared runner identity named `k3s`
 - **Label:** `docker:docker://data.forgejo.org/oci/node:22-bookworm`
-- **Dashboard:** "Forgejo CI Runners" row in the Grafana overview dashboard
+- **Dashboard:** Grafana "Forgejo CI Runners" (`8. Applications` folder, `infrastructure/kube-prometheus-stack/dashboards/applications/forgejo-runners.yaml`)
 
 ## Limits
 

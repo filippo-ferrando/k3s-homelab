@@ -26,6 +26,9 @@ spec:
       containers:
         - name: cloudflared
           image: cloudflare/cloudflared:2026.8.3
+          ports:
+            - name: metrics
+              containerPort: 2000
           resources:
             requests:
               cpu: 10m

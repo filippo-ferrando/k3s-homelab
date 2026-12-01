@@ -52,7 +52,7 @@ encryption_passcommand: 'printenv BORG_PASSPHRASE'
 kured reboots between 01:00 and 05:00, and the backup starts at 02:00 on magi. Add `blockingPodSelector: app=borg-backup` to `infrastructure/kured/values.yaml` so a node is not drained in the middle of a backup.
 
 ## Metrics / dashboards
-Replace the Borg panels in `infrastructure/kube-prometheus-stack/dashboard-homelab-overview.yaml` and `dashboard-homelab-public.yaml`:
+Replace the Borg panels in `infrastructure/kube-prometheus-stack/dashboards/data/backups.yaml` (plus the "Borg backup age" tile in `dashboards/home.yaml`) and `dashboard-homelab-public.yaml`:
 - Status: `kube_job_status_succeeded{namespace="borg-backup"}` (latest job), with failures from `kube_job_status_failed`
 - Hours since last success: `(time() - kube_cronjob_status_last_successful_time{cronjob="borg-casper"}) / 3600`
 - Duration: `kube_job_status_completion_time - kube_job_status_start_time` (namespace `borg-backup`)

@@ -60,7 +60,7 @@ Files are mode 0644 on purpose: Borg on magi reads `/mnt/vault` through a `root_
 
 **Permissions:** `pg_read_all_data` reads every table, view and sequence, but not large objects, and does not bypass row-level security. The cluster has neither today (checked 2026-11-16). If an app adds them, `pg_dump` fails and the job reports it. Then set `bypassrls: true` on the role (RLS) or switch to a superuser (large objects).
 
-**Status:** the "Host & DB Backups (Borg / CNPG)" row of the Homelab Overview and public dashboards shows the last result, days since the last success, and the duration of both CronJobs, from kube-state-metrics:
+**Status:** the Grafana "Backups" dashboard (`3. Data` folder, `infrastructure/kube-prometheus-stack/dashboards/data/backups.yaml`) and the public dashboard show the last result, days since the last success, and the duration of both CronJobs, from kube-state-metrics:
 
 ```promql
 max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="database",cronjob=~"pg-backup|pg-restore-test"}) >= bool max by (cronjob) (label_replace(kube_job_status_start_time{namespace="database",job_name=~"pg-(backup|restore-test)-.*"}, "cronjob", "$1", "job_name", "(pg-backup|pg-restore-test)-.*"))

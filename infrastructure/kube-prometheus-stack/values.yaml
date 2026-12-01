@@ -83,6 +83,12 @@ grafana:
         memory: 64Mi
       limits:
         memory: 256Mi
+    dashboards:
+      # ConfigMaps with a grafana_folder annotation land in that Grafana folder
+      # (dashboards/<sector>/*.yaml); ConfigMaps without it stay in General.
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
   adminPassword: "admin" # You will change this in the Grafana UI on first login
   persistence:
     enabled: true
@@ -94,6 +100,9 @@ grafana:
       # Framing is then restricted per route by Traefik: frame-ancestors on the public route,
       # X-Frame-Options DENY on the internal UI (middleware-grafana-embed-headers.yaml).
       allow_embedding: true
+    dashboards:
+      # "Homelab Overview" (dashboards/home.yaml, no folder) is the landing page
+      default_home_dashboard_path: /tmp/dashboards/home.json
 
 alertmanager:
   alertmanagerSpec:

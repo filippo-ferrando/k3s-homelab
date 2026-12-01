@@ -1,5 +1,5 @@
 # Operator metrics (keda_scaler_metrics_value, keda_scaler_errors_total, ...) for the
-# "Forgejo CI Runners" row of the overview dashboard
+# "Forgejo CI Runners" and "Operators & Autoscaling" Grafana dashboards
 prometheus:
   operator:
     enabled: true

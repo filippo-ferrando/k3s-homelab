@@ -1,4 +1,4 @@
-# Nothing in. Out: DNS, Traefik's cf-public entrypoint, and the Cloudflare edge
+# In: only Prometheus on the metrics port. Out: DNS, Traefik's cf-public entrypoint, and the Cloudflare edge
 # (7844 tunnel over QUIC/HTTP2, 443 for api.cloudflare.com).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -10,6 +10,17 @@ spec:
   policyTypes:
     - Ingress
     - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 2000
   egress:
     - to:
         - namespaceSelector:

@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: forgejo-metrics-token
+  namespace: forgejo
+spec:
+  encryptedData:
+    token: AgBb5wEo3RTk6+Ml0MEH5O4pDuSm9y+FLHKGUO6nMIfBYCMbXLzscCgzGQxBmZ2Ps0visod7NOHDJ/8YXugGkAT4m1WJk9ZRnN30RtAM60lolsQSRbTtLg4Ec23Mr1FkRqQnQAkeU3TMZJyQLB0r4AyXOlFmonB560y4N5meurfCHpicsYGqvUqQNDZjplDmNAO3MfNUAnTbr0KakinukU2DkWnKAUSOkZwRiGvoKqlbbvrtd2XsZGlFa2KOGKlPoIG/t8jAoLcGA7ofsgNxlVc0eLcOlcvrYmGuUDLaV2Q8zzJZIiuLeBpuJpmnXnUB+n6w4pV/+NoyKjweOQkUUorLWek+5UQKzcM1MjI+lhUVG7Likj8Z85BKBm1Wra3LT1i36uGCwM1uUcttvoPh/xtHxBuCmutHXzALGyCu56uOGPHZYDM9GVlzYJx+P/SKpVqRLN2hgAkznL9O4i9Ci8xqijCGXrdz/zO4A3IMUWOn/f+iMMUpwp9HGA9m7ZpaxCi9LtGKg5IDntngSmotw2gLAFgRAzY0NAuwaq56x02/PsGYiux/VsVkWIlSQX1svyxmGB9XW9Wi5GFQrfWkQxWpggOApTnWEFFao00cFLizBlFUzfF6CYi0dUa6Sj39OvUO+i6PjhtPpEJDOFH7tmClN55DBvJTZEhnMQyF3VHh8OyNkpqCFmtu4afUAdXxHNiegJNpAHLvkR/uT2Ru8+lq08V3JErPNUadRwN/xrule7IIrihC1iTpMYWL3LKY0fP8JqYSnl28RuWGj/cs4yOl
+  template:
+    metadata:
+      name: forgejo-metrics-token
+      namespace: forgejo

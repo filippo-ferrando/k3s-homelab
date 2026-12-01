@@ -6,6 +6,21 @@ Newest first.
 
 ---
 
+## 2026-12-02: Sectorized Grafana dashboards
+
+**What**
+- The single 78-panel "K3s Homelab Overview" ConfigMap is split into 20 private dashboards under `infrastructure/kube-prometheus-stack/dashboards/`, one ConfigMap each, in Grafana folders by sector: `1. Cluster Health` (Nodes, Workloads), `2. Storage` (Longhorn, PVC Capacity), `3. Data` (CNPG Databases, Backups), `4. Network` (Traefik Ingress, Cloudflare Tunnel, Certificates), `5. Security` (Falco, lastgasp, Secrets & Access), `6. Monitoring` (Prometheus & Alerting), `7. Platform` (Argo CD, Operators & Autoscaling), `8. Applications` (Services Overview, Service Detail, Forgejo, Forgejo CI Runners, kubecraft).
+- A "Homelab Overview" landing page keeps the old dashboard UID and is the Grafana default home dashboard. It shows one status tile per sector, each linking to the sector dashboard.
+- Every existing panel was moved to a sector dashboard; new panels cover node load, IO, temperature and clock offset, workload health, Longhorn performance, PVC fill projection, Postgres TPS/cache/WAL, Borg step exit codes, per-application traffic and latency, certificates, alerts and Argo CD.
+- Grafana sidecar: `folderAnnotation: grafana_folder` with `foldersFromFilesStructure`.
+- New scrape targets: Argo CD (all components), CNPG operator, sealed-secrets, cloudflared (PodMonitor) and Forgejo (`/metrics` behind a sealed bearer token, since the route is public). NetworkPolicies admit Prometheus where needed.
+
+**Why**
+- The single dashboard was slow to load and covered only part of the cluster. Argo CD, the Cloudflare tunnel, sealed-secrets, the CNPG operator and the applications had no view at all.
+- Applications without native metrics are now covered generically (kube-state-metrics, cAdvisor, volume stats, Traefik per-service metrics) through one table and a drill-down dashboard.
+
+---
+
 ## 2026-12-01: Self-hosted Renovate for the Forgejo repositories
 
 **What**

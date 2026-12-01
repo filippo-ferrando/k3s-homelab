@@ -13,6 +13,9 @@ spec:
     targetRevision: 0.29.2
     helm:
       valuesObject:
+        # Operator metrics (reconcile errors, webhook latency) for Grafana
+        monitoring:
+          podMonitorEnabled: true
         resources:
           requests:
             memory: 64Mi
