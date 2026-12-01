@@ -6,6 +6,22 @@ Newest first.
 
 ---
 
+## 2026-12-01: Self-hosted Renovate for the Forgejo repositories
+
+**What**
+- New app `apps/renovate`: Renovate 45.10.0 as an hourly CronJob (`15 * * * *`, `concurrencyPolicy: Forbid`) in the `renovate` namespace (PSS `restricted`).
+- Platform `forgejo` against the in-cluster Service (`gitUrl: endpoint`), so API calls and clones skip the Cloudflare tunnel and its rate limit.
+- Repository selection by access: `autodiscover` processes every repository the `renovate` Forgejo user can push to. A repository is added by adding the bot as a collaborator; the first run opens an onboarding PR with `config:recommended`.
+- Docker `hostRules` with the bot token for images in the Forgejo registry (`git.fferrando.cc`, `git.internal.fferrando.cc`).
+- SealedSecret `renovate-credentials`: Forgejo token and an optional github.com token for release notes and GitHub datasources.
+- `apps/forgejo/networkpolicy.yaml` admits the `renovate` namespace.
+
+**Why**
+- The hosted Renovate app only covers the GitHub repositories. The projects hosted on Forgejo had no automated dependency updates.
+- Selection through collaborator access keeps the list of repositories out of Git: adding or removing one is a Forgejo setting, not a commit.
+
+---
+
 ## 2026-11-28: Shared Actions cache for the cluster runners
 
 **What**

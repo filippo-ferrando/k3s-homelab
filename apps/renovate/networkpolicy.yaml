@@ -1,0 +1,66 @@
+# No inbound traffic: Renovate only makes outbound calls
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-ingress-policy
+  namespace: renovate
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+# Out: DNS, Forgejo (API, git over HTTP), Traefik 8443 (registry at git.internal.fferrando.cc),
+# internet (datasources: Docker Hub, ghcr.io, npm, PyPI, github.com, the registry at git.fferrando.cc).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-egress-policy
+  namespace: renovate
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: forgejo
+          podSelector:
+            matchLabels:
+              app: forgejo
+      ports:
+        - protocol: TCP
+          port: 3000
+    # git.internal.fferrando.cc resolves to the ServiceLB node IPs; kube-proxy DNATs it to a
+    # Traefik pod on 8443 before the policy is evaluated (same rule as apps/forgejo-runner)
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 8443
+    # Internet only: not the LAN/NAS, nodes (kube API), pods, services or the tailnet
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10

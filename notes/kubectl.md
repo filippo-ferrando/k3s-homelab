@@ -253,6 +253,7 @@ kubectl rollout restart -n kube-system deploy/sealed-secrets
 | `romm-secrets` | `romm` | `ROMM_AUTH_SECRET_KEY` | `apps/romm/secrets.yaml` | `openssl rand -hex 32`. |
 | `kubecraft-secrets` | `minecraft` | `SESSION_SECRET`, `BOOTSTRAP_ADMIN_USER`, `BOOTSTRAP_ADMIN_PASSWORD` | `apps/kubecraft/secrets.yaml` | `SESSION_SECRET` from `openssl rand -hex 32`. The admin must change the password at first login. |
 | `kubecraft-playit` | `minecraft` | `SECRET_KEY` | `apps/kubecraft/playit_secret.yaml` | Must be a **self-managed agent** key (dashboard keys are read only). Use the claim script, which writes the Secret to stdout so the key never shows on screen: `~/Desktop/Projects/kubecraft/hack/playit-claim.sh minecraft kubecraft-playit \| kubeseal ... > apps/kubecraft/playit_secret.yaml` |
+| `renovate-credentials` | `renovate` | `forgejo-token`, `github-com-token` (optional) | `apps/renovate/secrets.yaml` | Access token of the `renovate` Forgejo user (`write:repository`, `write:issue`, `read:user`, `read:organization`, `read:package`) and an optional read-only github.com token (literals). |
 | `lastgasp-auth` | `lastgasp` | `auth` | `infrastructure/lastgasp/auth_secret.yaml` | Seal-a-file recipe above. |
 | `lastgasp-join` | `lastgasp` | `token` | `infrastructure/lastgasp/join_secret.yaml` | Agent enrollment token (literal; see the lastgasp chart docs for its format). |
 

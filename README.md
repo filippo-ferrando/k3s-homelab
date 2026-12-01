@@ -154,6 +154,7 @@ k3s-homelab/
 │   ├── database/                 # Shared CloudNativePG Postgres cluster
 │   ├── forgejo/
 │   ├── forgejo-runner/           # Forgejo Actions runners (KEDA ScaledJob + DinD)
+│   ├── renovate/                 # Self-hosted Renovate for the Forgejo repositories
 │   ├── jellyfin/
 │   ├── vaultwarden/
 │   ├── librephoto/
@@ -176,7 +177,7 @@ k3s-homelab/
 ├── .github/workflows/ci.yml      # CI: gitleaks, policy, kubeconform, chart rendering, ansible, trivy
 ├── .gitleaks.toml                # Secret scanning rules (SealedSecret ciphertext allowed)
 ├── CHANGELOG.md                  # Major changes and why they were made
-└── renovate.json                 # Automated dependency updates (Helm charts + container images)
+└── renovate.json                 # Hosted Renovate config for this repo (Helm charts + container images)
 ```
 
 App folders share a convention: `namespace.yaml`, `deployment.yaml`, `service.yaml`, `ingressroute.yaml`, `networkpolicy.yaml`, plus storage, certificate, database and sealed-secret manifests as needed. Infra folders are either a thin `Application` wrapper around an upstream Helm chart (with a companion `values.yaml`) or raw manifests for things with no chart.
@@ -321,6 +322,7 @@ flowchart TB
 |---|---|---|---|---|
 | **Forgejo** | Git forge, container registry and OCI Helm registry | `codeberg.org/forgejo/forgejo` | `git.internal.fferrando.cc` · `git.fferrando.cc` · SSH `:2222` | NFS (`/mnt/vault/git`) + CNPG |
 | **forgejo-runner** | Forgejo Actions runners: KEDA starts one Job per pending CI job (max 4, 4 CPU / 4Gi each), Docker-in-Docker sidecar, shared `actions/cache` server | `code.forgejo.org/forgejo/runner` + `docker:dind` | none (polls Forgejo) | ephemeral (emptyDir) + Longhorn single-replica Actions cache |
+| **Renovate** | Hourly CronJob that opens dependency PRs on the Forgejo repositories the `renovate` user collaborates on | `renovate/renovate` | none (calls Forgejo) | ephemeral (emptyDir) |
 | **Jellyfin** | Media server | `ghcr.io/jpvenson/jellyfin.pgsql` (Postgres-backed) | `jellyfin.internal.fferrando.cc` · `jellyfin.fferrando.cc` | Longhorn config (7Gi) + NFS media (read-only) + CNPG |
 | **Vaultwarden** | Bitwarden-compatible password manager | `vaultwarden/server` (alpine) | `vault.internal.fferrando.cc` (internal only) | Longhorn (3Gi) + CNPG |
 | **LibrePhotos** | Photo library (backend/frontend/proxy/Redis) | `reallibrephotos/librephotos*` | `photo.internal.fferrando.cc` · `photo.fferrando.cc` | Longhorn protected media (10Gi) + NFS library + CNPG |
@@ -379,7 +381,7 @@ Sealing recipes and the full secret inventory: [`notes/kubectl.md`](notes/kubect
 - **`patch_cluster.yml`** (Ansible) runs `dnf update` on every node and creates Kured's reboot sentinel when `needs-restarting -r` says a reboot is needed, then upgrades k3s node by node to the pinned `k3s_version` (Renovate bumps it). Patching and rebooting are decoupled: Ansible patches, Kured decides when it's safe to reboot.
 - **`maintenance/prune_images.yml`** (Ansible) runs `crictl rmi --prune` across the cluster to reclaim disk from unused images.
 - **descheduler** runs as a CronJob every 2 hours to rebalance the cluster (duplicate pods, anti-affinity violations, uneven utilization), mainly after Kured reboots leave pods piled on the nodes that stayed up.
-- **Renovate** opens PRs for new image and Helm chart versions.
+- **Renovate** opens PRs for new image and Helm chart versions. This repository uses the hosted Renovate app (`renovate.json`). The repositories on Forgejo use the self-hosted instance in `apps/renovate`, an hourly CronJob that processes every repository the `renovate` Forgejo user is a collaborator on.
 - Every node is joined to a **Tailscale** tailnet with SSH enabled during OS prep, giving management access independent of the LAN or any in-cluster service.
 
 ---

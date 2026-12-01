@@ -1,0 +1,43 @@
+# Renovate self-hosted (global) configuration, loaded through RENOVATE_CONFIG_FILE in cronjob.yaml.
+# Per-repository settings live in each repository's renovate.json (created by the onboarding PR).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: renovate-config
+  namespace: renovate
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+data:
+  config.js: |
+    module.exports = {
+      platform: 'forgejo',
+      // In-cluster Service: no Cloudflare tunnel, no public rate limit
+      endpoint: 'http://forgejo.forgejo.svc.cluster.local:3000/api/v1',
+      // Clone through the endpoint above instead of the clone URL Forgejo returns (ROOT_URL)
+      gitUrl: 'endpoint',
+      // Every repository the bot user can push to is processed: the bot is added as a
+      // collaborator (write) on the selected repositories, nothing else is needed here.
+      autodiscover: true,
+      // Repositories without a renovate.json get an onboarding PR first, nothing else
+      onboarding: true,
+      requireConfig: 'required',
+      onboardingConfig: {
+        $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+        extends: ['config:recommended'],
+      },
+      // Images in the Forgejo registry (private packages need the bot token, scope read:package)
+      hostRules: [
+        {
+          hostType: 'docker',
+          matchHost: 'git.fferrando.cc',
+          username: 'renovate',
+          password: process.env.RENOVATE_TOKEN,
+        },
+        {
+          hostType: 'docker',
+          matchHost: 'git.internal.fferrando.cc',
+          username: 'renovate',
+          password: process.env.RENOVATE_TOKEN,
+        },
+      ],
+    };

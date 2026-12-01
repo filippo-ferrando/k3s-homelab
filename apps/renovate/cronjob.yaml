@@ -1,0 +1,82 @@
+# One Renovate run per hour over every repository the `renovate` Forgejo user has write access to.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate
+  namespace: renovate
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  schedule: "15 * * * *"
+  timeZone: Europe/Rome
+  # A slow run is never overlapped by the next one
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      # Ends before the next scheduled run
+      activeDeadlineSeconds: 3000
+      template:
+        metadata:
+          labels:
+            app: renovate
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            # `ubuntu` user of the image; owns HOME and the containerbase tool directories
+            runAsUser: 12021
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: renovate
+              image: renovate/renovate:45.10.0
+              env:
+                - name: RENOVATE_CONFIG_FILE
+                  value: /config/config.js
+                - name: RENOVATE_BASE_DIR
+                  value: /tmp/renovate
+                - name: LOG_LEVEL
+                  value: info
+                - name: RENOVATE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate-credentials
+                      key: forgejo-token
+                # Read-only github.com token: release notes and github-tags/releases lookups
+                # (60 requests/hour without it). Optional.
+                - name: RENOVATE_GITHUB_COM_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate-credentials
+                      key: github-com-token
+                      optional: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 512Mi
+                limits:
+                  cpu: "2"
+                  memory: 2Gi
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: config
+              configMap:
+                name: renovate-config
+            - name: tmp
+              emptyDir:
+                sizeLimit: 5Gi
