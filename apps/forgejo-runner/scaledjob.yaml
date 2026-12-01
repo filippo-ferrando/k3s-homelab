@@ -109,7 +109,7 @@ spec:
                 mountPath: /var/lib/docker
         containers:
           - name: runner
-            image: code.forgejo.org/forgejo/runner:13.2.2
+            image: code.forgejo.org/forgejo/runner:13.3.0
             command: ["/bin/sh", "-c"]
             # Exit code 2 = no task: another runner (the VM) took the job first. Not a failure.
             args:
