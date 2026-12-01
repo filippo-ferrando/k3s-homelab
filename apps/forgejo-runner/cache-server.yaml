@@ -44,7 +44,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: cache-server
-          image: code.forgejo.org/forgejo/runner:13.2.2
+          image: code.forgejo.org/forgejo/runner:13.3.0
           # dir, port and secret_url come from the cache section of config.yml
           command: ["forgejo-runner", "--config", "/config/config.yml", "cache-server"]
           ports:
