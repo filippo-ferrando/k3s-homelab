@@ -8,12 +8,15 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
     podMonitorSelector: {}
     podMonitorNamespaceSelector: {}
+    # At 1Gi the Go heap (~820Mi) left no room for page cache: every range query read
+    # cold TSDB chunks from Longhorn on HDD and Grafana panels hit the 30s timeout.
+    # Prometheus 3 derives GOMEMLIMIT from this limit, the rest is page cache for blocks.
     resources:
       requests:
-        memory: 512Mi
+        memory: 1Gi
         cpu: 250m
       limits:
-        memory: 1Gi
+        memory: 2Gi
     storageSpec:
       volumeClaimTemplate:
         spec:
@@ -23,9 +26,11 @@ prometheus:
             requests:
               storage: 7Gi
 
-# k3s runs apiserver, etcd client and kubelet in one process, so the kubelet
-# /metrics endpoint re-exposes the same apiserver/etcd histograms on every node.
-# Drop them on both jobs to keep Prometheus head series (and GC pressure) low.
+# k3s runs apiserver, scheduler, controller-manager, etcd client and kubelet in one
+# process, so the `apiserver` job and the kubelet /metrics endpoint expose the same
+# metric families. Heavy histograms are dropped on both jobs, then each job keeps only
+# its own families: control-plane metrics come from `apiserver`, node-local metrics
+# from `kubelet`. This keeps Prometheus head series (and memory) low.
 kubeApiServer:
   serviceMonitor:
     metricRelabelings:
@@ -33,11 +38,29 @@ kubeApiServer:
         sourceLabels: [__name__]
         action: drop
         regex: '(apiserver_.*_bucket|etcd_request_duration_seconds_bucket|workqueue_.*_duration_seconds_bucket)'
+      - sourceLabels: [__name__]
+        action: drop
+        regex: '(kubelet|storage_operation|csi_operations|volume_operation|prober|plugin_manager|reconstruct_volume|kubeproxy)_.+|scheduler_plugin_execution_duration_seconds_bucket'
 
 kubelet:
   serviceMonitor:
+    # Applies to the kubelet /metrics endpoint only (cAdvisor and probes have their own lists)
     metricRelabelings:
       - *dropApiserverHistograms
+      - sourceLabels: [__name__]
+        action: drop
+        regex: '(apiserver|etcd|scheduler|workqueue|rest_client|kubernetes_feature|authentication|authorization|apiextensions|aggregator|watch_cache|field_validation|node_authorizer|serviceaccount|endpoint_slice|garbagecollector|replicaset_controller|job_controller|cronjob_controller|node_collector|root_ca|ttl_after_finished|ephemeral_volume|pv_collector|attachdetach_controller|cardinality_enforcement)_.+'
+
+# The apiserver SLO groups use 30d windows, meaningless with 3d retention.
+# kube-apiserver-availability.rules took ~80s per evaluation and burnrate missed
+# ~240 iterations per day. The histogram rules read buckets dropped above.
+# kubernetes-system-apiserver alerts (certificate expiry, apiserver down) stay on.
+defaultRules:
+  rules:
+    kubeApiserverAvailability: false
+    kubeApiserverBurnrate: false
+    kubeApiserverHistogram: false
+    kubeApiserverSlos: false
 
 prometheus-node-exporter:
   resources:

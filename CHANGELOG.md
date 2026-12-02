@@ -6,6 +6,22 @@ Newest first.
 
 ---
 
+## 2026-12-02: Prometheus query latency fix
+
+**What**
+- Prometheus memory request 512Mi to 1Gi, limit 1Gi to 2Gi.
+- k3s duplicate metric families are kept on one job only: control-plane families (`apiserver_*`, `etcd_*`, `scheduler_*`, `workqueue_*`, `rest_client_*`, controller metrics) are dropped on the `kubelet` job, node-local families (`kubelet_*`, `storage_operation_*`, `csi_operations_*`, `prober_*`) and `scheduler_plugin_execution_duration_seconds_bucket` are dropped on the `apiserver` job.
+- Chart rule groups `kubeApiserverAvailability`, `kubeApiserverBurnrate`, `kubeApiserverHistogram` and `kubeApiserverSlos` are disabled. `kubernetes-system-apiserver` alerts stay on.
+- New "Prometheus sizing" section in `infrastructure/kube-prometheus-stack/README.md` with the checks to run when dashboards slow down.
+
+**Why**
+- Grafana panels on `stats.internal.fferrando.cc` took 10 to 30s or failed with `Client.Timeout exceeded` from the Prometheus datasource. Grafana itself was idle.
+- Prometheus ran at its 1Gi limit (about 820Mi Go heap, 186k head series after the new scrape targets of the sectorized dashboards), so TSDB blocks did not fit in page cache. It read about 2.3 MB/s from the Longhorn volume on HDD, and every range query waited on cold reads.
+- About 47k series on the `kubelet` job duplicated the `apiserver` job. The Secrets & Access 401/403 panel (`apiserver_request_total` without a job filter) counted every request twice.
+- The 30d apiserver SLO rules run on a 3d retention: `code_verb:apiserver_request_total:increase30d` took about 80s per evaluation and the burnrate group missed about 240 iterations per day.
+
+---
+
 ## 2026-12-02: Sectorized Grafana dashboards
 
 **What**

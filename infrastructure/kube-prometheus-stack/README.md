@@ -11,7 +11,7 @@ Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics and the Pro
 |---|---|---|
 | `namespace.yaml` | -3 | Namespace. |
 | `application.yaml` | -1 | Argo CD Application for the chart, with values from this repo. `ServerSideApply=true` for the large CRDs. |
-| `values.yaml` | - | Prometheus retention 3d / 3GiB on 7Gi `longhorn-single-replica`, cluster-wide monitor selection, heavy apiserver/etcd/workqueue histogram metrics dropped on both the `apiserver` and `kubelet` jobs (k3s re-exposes them on each node's kubelet `/metrics`, which previously added about 230k series and caused GC-bound CPU spikes during the 2-hourly TSDB compaction). node-exporter runs as root with SELinux type `spc_t` + `DAC_READ_SEARCH` so filesystem metrics work on `--selinux` k3s nodes. Grafana has persistence and `allow_embedding: true`, the dashboard sidecar maps the `grafana_folder` annotation to a Grafana folder (`folderAnnotation` + `foldersFromFilesStructure`), and `dashboards/home.yaml` is the default home dashboard. Resource limits for every component. |
+| `values.yaml` | - | Prometheus retention 3d / 3GiB on 7Gi `longhorn-single-replica`, memory request 1Gi / limit 2Gi (see [Prometheus sizing](#prometheus-sizing)), cluster-wide monitor selection. k3s runs every control-plane component in one process, so the `apiserver` job and each node's kubelet `/metrics` expose the same metric families: heavy apiserver/etcd/workqueue histograms are dropped on both jobs, control-plane families (`apiserver_*`, `etcd_*`, `scheduler_*`, `workqueue_*`, `rest_client_*`, controller metrics) are dropped on the `kubelet` job, and node-local families (`kubelet_*`, `storage_operation_*`, `csi_operations_*`, `prober_*`) plus `scheduler_plugin_execution_duration_seconds_bucket` are dropped on the `apiserver` job. The chart's apiserver SLO rule groups (`kubeApiserverAvailability`, `kubeApiserverBurnrate`, `kubeApiserverHistogram`, `kubeApiserverSlos`) are disabled: they use 30d windows on a 3d retention and the availability group took about 80s per evaluation. node-exporter runs as root with SELinux type `spc_t` + `DAC_READ_SEARCH` so filesystem metrics work on `--selinux` k3s nodes. Grafana has persistence and `allow_embedding: true`, the dashboard sidecar maps the `grafana_folder` annotation to a Grafana folder (`folderAnnotation` + `foldersFromFilesStructure`), and `dashboards/home.yaml` is the default home dashboard. Resource limits for every component. |
 | `certificate.yaml` | 2 | Certificate for `stats.internal.fferrando.cc`. |
 | `ingressroute.yaml` | 2 | Internal Grafana route with the `grafana-ui-deny-frame` middleware. |
 | `ingressroute-public.yaml` | 2 | Public route on `cf-public` that matches **only** `/public-dashboards/`, `/api/public/` and `/public/`. Login, `/d/*`, the datasource API and Explore never leave the LAN. |
@@ -55,3 +55,22 @@ Applications without native metrics (Vaultwarden, Jellyfin, HedgeDoc, LibrePhoto
 Scrape targets added for these dashboards: Argo CD (`infrastructure/argocd/values.yaml`), CNPG operator (`infrastructure/cloudnative-pg`), sealed-secrets (`infrastructure/sealed-secrets`), cloudflared (`infrastructure/cloudflared/podmonitor.yaml`) and Forgejo (`apps/forgejo/servicemonitor.yaml`).
 
 Dashboards are GitOps-managed: edits made in the UI are lost on restart. Export the JSON and update the ConfigMap instead. The Grafana admin password must be changed on first login. See `notes/guides/app_config.md`.
+
+## Prometheus sizing
+
+Grafana queries Prometheus with a 30s timeout. Range queries stay fast only while recent TSDB blocks fit in page cache, because the volume is `longhorn-single-replica` on HDD (15 to 35 ms per read). Prometheus 3 sets `GOMEMLIMIT` from the container memory limit, so the limit must cover the Go heap plus page cache for the blocks.
+
+At a 1Gi limit with about 186k head series, the heap used about 820Mi, the working set sat at the limit, Prometheus read about 2.3 MB/s from disk continuously, and dashboard queries took 10 to 30s or timed out. The fix was the 2Gi limit, the per-job drops of the k3s duplicate metric families and the removal of the apiserver SLO rule groups (see `values.yaml`).
+
+Checks when dashboards get slow again (Prometheus & Alerting dashboard, or Explore):
+
+| Query | Healthy |
+|---|---|
+| `prometheus_tsdb_head_series` | well below the level that last caused trouble (186k at 1Gi) |
+| `container_memory_working_set_bytes{pod="prometheus-kube-prometheus-stack-prometheus-0",container="prometheus"}` | clearly below the 2Gi limit |
+| `rate(container_fs_reads_bytes_total{pod="prometheus-kube-prometheus-stack-prometheus-0"}[30m])` | close to 0 |
+| `max(prometheus_rule_group_last_duration_seconds)` | a few seconds at most |
+| `increase(prometheus_rule_group_iterations_missed_total[1d])` | 0 |
+| `topk(10, count by (job)({__name__=~".+"}))` | shows which job to trim |
+
+In Grafana logs, `Client.Timeout exceeded while awaiting headers` on `/api/v1/query_range` means Prometheus is the bottleneck, not Grafana.
