@@ -6,6 +6,17 @@ Newest first.
 
 ---
 
+## 2026-12-02: k3s control-plane monitors disabled
+
+**What**
+- `kubeScheduler`, `kubeControllerManager` and `kubeProxy` set to `enabled: false` in the kube-prometheus-stack values. This removes their Services, ServiceMonitors and alert rules.
+
+**Why**
+- `KubeSchedulerDown`, `KubeControllerManagerDown` and `KubeProxyDown` fired as critical alerts since install. k3s runs these components inside the k3s process, not as pods, and binds their metrics ports to `127.0.0.1`. The chart's Services select pods that don't exist, have no endpoints, and the `absent(up{job=...})` alerts fire.
+- Scraping them would need `bind-address=0.0.0.0` on every node plus firewall rules for 10257/10259/10249. Their metric families are already exposed by the `apiserver` and `kubelet` jobs.
+
+---
+
 ## 2026-12-02: Prometheus query latency fix
 
 **What**

@@ -51,6 +51,17 @@ kubelet:
         action: drop
         regex: '(apiserver|etcd|scheduler|workqueue|rest_client|kubernetes_feature|authentication|authorization|apiextensions|aggregator|watch_cache|field_validation|node_authorizer|serviceaccount|endpoint_slice|garbagecollector|replicaset_controller|job_controller|cronjob_controller|node_collector|root_ca|ttl_after_finished|ephemeral_volume|pv_collector|attachdetach_controller|cardinality_enforcement)_.+'
 
+# k3s embeds scheduler, controller-manager and kube-proxy in the k3s process (no pods,
+# metrics bound to 127.0.0.1). The chart's Services select pods that don't exist, stay
+# without endpoints, and the absent() alerts KubeSchedulerDown, KubeControllerManagerDown
+# and KubeProxyDown fire permanently. Their metrics already come from the apiserver/kubelet jobs.
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
 # The apiserver SLO groups use 30d windows, meaningless with 3d retention.
 # kube-apiserver-availability.rules took ~80s per evaluation and burnrate missed
 # ~240 iterations per day. The histogram rules read buckets dropped above.
