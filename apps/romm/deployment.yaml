@@ -95,6 +95,9 @@ spec:
             # Read-only root filesystem: nginx/gunicorn pids and temp files, RomM cache (/tmp/romm)
             - name: tmp
               mountPath: /tmp
+            # s6-overlay rebuilds /run/s6 at every boot
+            - name: run
+              mountPath: /run
             # The entrypoint renders the nginx templates here
             - name: nginx-conf
               mountPath: /etc/nginx/conf.d
@@ -143,6 +146,10 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 10Gi
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
         - name: nginx-conf
           emptyDir:
             sizeLimit: 1Mi
