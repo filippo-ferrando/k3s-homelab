@@ -19,9 +19,11 @@ data:
       capacity: 1
       timeout: 3h
       fetch_timeout: 30s
-      # Same labels as the VM runner, so a job runs on whichever runner takes it first
+      # Same label name as the VM runner, so a job runs on whichever runner takes it first.
+      # Image from Docker Hub, not the data.forgejo.org mirror: every pod starts with an empty
+      # DinD store and pulls the 409 MB image again, at ~0.1-0.4 MB/s from the mirror vs ~10 MB/s.
       labels:
-        - docker:docker://data.forgejo.org/oci/node:22-bookworm
+        - docker:docker://node:22-bookworm
     # Runner pods: a local cache proxy forwards actions/cache to the shared server in
     # cache-server.yaml. dir and port are read only by that server.
     cache:

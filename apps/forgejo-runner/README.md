@@ -6,7 +6,7 @@ The external VM runner stays registered with the same label. A job runs on which
 
 - **Namespace:** `forgejo-runner` (PSS enforce `privileged`, warn `restricted`)
 - **Runner:** `code.forgejo.org/forgejo/runner` 13, one shared runner identity named `k3s`
-- **Label:** `docker:docker://data.forgejo.org/oci/node:22-bookworm`
+- **Label:** `docker:docker://node:22-bookworm` (Docker Hub, see [Job image](#job-image))
 - **Dashboard:** Grafana "Forgejo CI Runners" (`8. Applications` folder, `infrastructure/kube-prometheus-stack/dashboards/applications/forgejo-runners.yaml`)
 
 ## Limits
@@ -38,6 +38,12 @@ The ScaledJob uses `rollout.strategy: gradual`: a change to it (a push, a Renova
 The Forgejo jobs endpoint returns both waiting and running jobs. KEDA subtracts its running Jobs, so a running CI job does not start an extra pod. A CI job whose runner pod died (orphaned task) does: KEDA starts pods every poll that exit with "no task received" until Forgejo fails the task or the run is cancelled.
 
 DinD uses MTU 1400 (also for the per-job networks), below the flannel VXLAN MTU of 1450. With the default 1500, large TLS transfers from job containers stall.
+
+## Job image
+
+Each runner pod starts with an empty `docker-data` emptyDir, so every CI job pulls the job image (`node:22-bookworm`, 409 MB compressed) before its first step. The image comes from Docker Hub. The `data.forgejo.org/oci/node` mirror served it at 0.1 to 0.4 MB/s (Docker Hub: about 10 MB/s), which added 15 to 50 minutes to every run.
+
+Anonymous Docker Hub pulls are rate limited per public IP. If jobs fail with `toomanyrequests`, add a pull-through registry mirror in the cluster and pass it to `dockerd` with `--registry-mirror`.
 
 ## Actions cache
 
