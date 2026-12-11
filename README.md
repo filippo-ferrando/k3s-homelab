@@ -78,7 +78,7 @@ flowchart TB
 
 | Host | IP | k3s role | Notes |
 |---|---|---|---|
-| `magi` | `192.168.10.100` | server (cluster-init) | Control plane, tainted `NoSchedule`: runs only control-plane and tolerating system pods (Kured, Falco, device plugin). Also runs the Borg backup cron. |
+| `magi` | `192.168.10.100` | server (cluster-init) | Control plane, tainted `NoSchedule`: runs only control-plane and tolerating system pods (Kured, Falco, device plugin). Also runs the Borg backup cron and the OPNsense VM (PCI passthrough NICs, so its RAM is pinned); k3s runs with `GOMEMLIMIT=2GiB` to leave room for it. |
 | `balthazar` | `192.168.10.102` | server | Also schedulable compute node |
 | `caelium` | `192.168.10.103` | server | Also schedulable compute node |
 | `casper` | `192.168.10.101` | agent | NFS server (`/mnt/vault`, `/mnt/media`), no control-plane role |
@@ -321,7 +321,7 @@ flowchart TB
 | App | Description | Image | Access | Storage |
 |---|---|---|---|---|
 | **Forgejo** | Git forge, container registry and OCI Helm registry | `codeberg.org/forgejo/forgejo` | `git.internal.fferrando.cc` · `git.fferrando.cc` · SSH `:2222` | NFS (`/mnt/vault/git`) + CNPG |
-| **forgejo-runner** | Forgejo Actions runners: KEDA starts one Job per pending CI job (max 4, 4 CPU / 4Gi each), Docker-in-Docker sidecar, shared `actions/cache` server | `code.forgejo.org/forgejo/runner` + `docker:dind` | none (polls Forgejo) | ephemeral (emptyDir) + Longhorn single-replica Actions cache |
+| **forgejo-runner** | Forgejo Actions runners: KEDA starts one Job per pending CI job (max 4, 4 CPU / 4Gi each), Docker-in-Docker sidecar, shared `actions/cache` server, Docker Hub pull-through mirror | `code.forgejo.org/forgejo/runner` + `docker:dind` + `registry` | none (polls Forgejo) | ephemeral (emptyDir) + Longhorn single-replica Actions cache and image mirror |
 | **Renovate** | Hourly CronJob that opens dependency PRs on the Forgejo repositories the `renovate` user collaborates on | `renovate/renovate` | none (calls Forgejo) | ephemeral (emptyDir) |
 | **Jellyfin** | Media server | `ghcr.io/jpvenson/jellyfin.pgsql` (Postgres-backed) | `jellyfin.internal.fferrando.cc` · `jellyfin.fferrando.cc` | Longhorn config (7Gi) + NFS media (read-only) + CNPG |
 | **Vaultwarden** | Bitwarden-compatible password manager | `vaultwarden/server` (alpine) | `vault.internal.fferrando.cc` (internal only) | Longhorn (3Gi) + CNPG |

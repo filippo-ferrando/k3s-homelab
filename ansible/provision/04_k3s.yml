@@ -92,6 +92,45 @@
       args:
         creates: /etc/systemd/system/k3s-agent.service.env
 
+# Soft cap on the k3s Go heap (apiserver, etcd, kubelet share one process), set per host with
+# k3s_gomemlimit in the inventory. A systemd drop-in, so a re-run of the k3s installer keeps it.
+# Hosts without the variable get the drop-in removed. Tag: k3s_memory.
+- name: Set GOMEMLIMIT for k3s
+  hosts: k3s_servers
+  become: true
+  tags: k3s_memory
+  tasks:
+    - name: Create the k3s drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/k3s.service.d
+        state: directory
+        mode: "0755"
+      when: k3s_gomemlimit is defined
+
+    - name: Write the k3s GOMEMLIMIT drop-in
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/k3s.service.d/gomemlimit.conf
+        content: |
+          [Service]
+          Environment=GOMEMLIMIT={{ k3s_gomemlimit }}
+        mode: "0644"
+      when: k3s_gomemlimit is defined
+      notify: Restart k3s
+
+    - name: Remove the k3s GOMEMLIMIT drop-in
+      ansible.builtin.file:
+        path: /etc/systemd/system/k3s.service.d/gomemlimit.conf
+        state: absent
+      when: k3s_gomemlimit is not defined
+      notify: Restart k3s
+
+  handlers:
+    - name: Restart k3s
+      ansible.builtin.systemd_service:
+        name: k3s
+        state: restarted
+        daemon_reload: true
+
 - name: Report secrets encryption status
   hosts: k3s_servers[0]
   become: true
