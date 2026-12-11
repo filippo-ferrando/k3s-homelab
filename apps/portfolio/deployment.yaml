@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: portfolio
-          image: git.fferrando.cc/rdfilippo/portfolio:20261211-2224
+          image: git.fferrando.cc/rdfilippo/portfolio:20261211-2235
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
