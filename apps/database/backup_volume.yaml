@@ -19,7 +19,7 @@ spec:
     - proto=tcp
   nfs:
     server: 192.168.10.101
-    path: /mnt/vault/data/backups/pg_db
+    path: /mnt/vault/backups/pg_db
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
