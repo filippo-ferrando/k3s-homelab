@@ -1,0 +1,24 @@
+config:
+  # Empty list = auto-discover all drives on every node
+  devices: []
+  # Rescan for newly attached/detached drives every 10 minutes
+  rescan_interval: 10m
+  # How often smartctl polls drive attributes
+  bind_to_device: false
+
+# Deploy in the same namespace as kube-prometheus-stack
+serviceMonitor:
+  enabled: true
+  # Match your kube-prometheus-stack release label if serviceMonitorSelectorNilUsesHelmValues is true
+  # extraLabels:
+  #   release: kube-prometheus-stack
+
+prometheusRules:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
