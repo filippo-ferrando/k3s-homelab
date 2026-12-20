@@ -33,6 +33,7 @@ Every file in `dashboards/` is a ConfigMap labelled `grafana_dashboard: "1"`. Th
 | 1. Cluster Health | `cluster/workloads.yaml` | `homelab-workloads` | Degraded Deployments/StatefulSets/DaemonSets, CrashLoopBackOff, OOM kills, failed Jobs, restarts, waiting and terminated containers, top pods, CPU throttling, memory vs limit. `$namespace` filter. |
 | 2. Storage | `storage/longhorn.yaml` | `homelab-longhorn` | Volume robustness, disks, engine state, node storage used vs scheduled, volume size, IOPS/throughput/latency, manager and instance-manager resources. |
 | 2. Storage | `storage/pvc.yaml` | `homelab-pvc` | PVC usage and inodes, PVCs not Bound, 7-day fill projection (`predict_linear`). |
+| 2. Storage | `storage/smartctl.yaml` | `homelab-smartctl` | Physical disks only (Longhorn iSCSI volumes, `scsi_vendor="IET"`, are filtered out): SMART health, temperature, reallocated and pending sectors, capacity, power-on time, non-zero error attributes. |
 | 3. Data | `data/cnpg.yaml` | `homelab-cnpg` | Instances, primary, replicas, replication lag, connections vs `max_connections`, TPS, cache hit ratio, rows, deadlocks, WAL, XID age, checkpoints, operator reconciles. |
 | 3. Data | `data/backups.yaml` | `homelab-backups` | Borg status, age, duration, step exit codes and Pushgateway freshness; Postgres backup and restore-test CronJobs; Longhorn backups. |
 | 4. Network | `network/traefik.yaml` | `homelab-traefik` | Requests, 4xx/5xx ratio, per-namespace traffic and errors, latency percentiles, connections, bandwidth, config reloads, served TLS certs. |

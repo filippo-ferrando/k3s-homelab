@@ -145,6 +145,7 @@ k3s-homelab/
 │   ├── descheduler/
 │   ├── kube-prometheus-stack/    # also Grafana dashboards and the public status page
 │   ├── pushgateway/
+│   ├── prometheus-smartctl-exporter/
 │   ├── falco/
 │   ├── lastgasp/
 │   ├── generic-device-plugin/    # exposes /dev/kmsg to the lastgasp agents
@@ -165,8 +166,8 @@ k3s-homelab/
 │   ├── kubecraft/
 │   └── portfolio/
 ├── ansible/                      # Bare-metal provisioning & day-2 host operations
-│   ├── site.yml                  # full install, imports provision/01..07
-│   ├── provision/                # os, firewall, tailscale, k3s, argocd, nfs, backups
+│   ├── site.yml                  # full install, imports provision/01..08
+│   ├── provision/                # os, firewall, tailscale, k3s, argocd, nfs, backups, smart
 │   ├── patch_cluster.yml         # OS updates + k3s upgrade
 │   ├── maintenance/              # patch_os, upgrade_k3s, prune_images
 │   ├── inventory.ini
@@ -199,6 +200,7 @@ App folders share a convention: `namespace.yaml`, `deployment.yaml`, `service.ya
 | **descheduler** | Rebalances pods (duplicates, anti-affinity, utilization) via CronJob | `kubernetes-sigs.github.io/descheduler` | `kube-system` |
 | **kube-prometheus-stack** | Prometheus, Grafana, Alertmanager, node-exporter | `prometheus-community` | `monitoring` |
 | **Pushgateway** | Accepts metrics pushed from host jobs (Borg backups), persisted on a Longhorn volume | `prometheus-community` | `monitoring` |
+| **smartctl-exporter** | SMART health, attributes and self-test results of every node's drives (DaemonSet); self-tests scheduled on the hosts by `smartd` (`ansible/provision/08_smart.yml`) | `prometheus-community` | `monitoring` |
 | **Falco** | Runtime intrusion detection (modern eBPF) + Falcosidekick | `falcosecurity.github.io/charts` | `falco` |
 | **lastgasp** | Collects node kernel logs (`/dev/kmsg`, pstore) and journal lines (`warning` and above) so a node's last messages before a crash survive | own chart, Forgejo OCI registry | `lastgasp` |
 | **generic-device-plugin** | Hands `/dev/kmsg` to lastgasp agents as a resource, so they don't run privileged | raw manifest | `kube-system` |
@@ -359,7 +361,7 @@ flowchart LR
 ## Monitoring & observability
 
 - **kube-prometheus-stack** provides Prometheus, Grafana and Alertmanager, all persisted on `longhorn-single-replica` volumes. Prometheus retention is bounded (3 days / 3GiB), and heavy apiserver/etcd histogram metrics are dropped.
-- Prometheus selects every `ServiceMonitor`/`PodMonitor` in every namespace. Wired up: Traefik, Longhorn, CloudNativePG (cluster and operator), cert-manager, Kured, KEDA, Pushgateway, Falco, lastgasp, kubecraft, Argo CD, sealed-secrets, cloudflared and Forgejo.
+- Prometheus selects every `ServiceMonitor`/`PodMonitor` in every namespace. Wired up: Traefik, Longhorn, CloudNativePG (cluster and operator), cert-manager, Kured, KEDA, Pushgateway, smartctl-exporter, Falco, lastgasp, kubecraft, Argo CD, sealed-secrets, cloudflared and Forgejo.
 - **Grafana dashboards** live in Git as ConfigMaps loaded by the Grafana sidecar, grouped in folders by sector: a Homelab Overview landing page, then Cluster Health, Storage, Data, Network, Security, Monitoring, Platform and Applications (20 private dashboards), plus anonymized public copies. UI edits are not persisted. Index: `infrastructure/kube-prometheus-stack/README.md`.
 - **lastgasp** keeps every node's kernel log and journal (`warning` and above) in Postgres, so the messages before a crash or hang survive the reboot.
 - **Falco** watches syscalls on every node. Custom rules whitelist known-good behaviour (CNPG WAL archiving, controllers talking to the k8s API, Forgejo sshd, Forgejo Actions CI containers in DinD).

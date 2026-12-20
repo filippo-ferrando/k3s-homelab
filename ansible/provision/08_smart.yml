@@ -1,0 +1,38 @@
+---
+# smartd schedules the SMART self-tests; the drive firmware runs them in the background.
+# The results land in the drive's self-test log, which smartctl-exporter reads
+# (infrastructure/prometheus-smartctl-exporter). The exporter itself never starts a test.
+- name: Schedule SMART self-tests with smartd
+  hosts: k3s_cluster
+  become: true
+  tasks:
+    - name: Install smartmontools
+      ansible.builtin.dnf:
+        name: smartmontools
+        state: present
+
+    # -a: monitor health, attributes and logs. -s: short test daily at 02:00, long test on the first
+    # Sunday of the month at 00:00 (day of month 01-07 and weekday 7). smartd skips a scheduled test
+    # while another is still running, so the short test is skipped while a long one is in progress.
+    - name: Configure smartd
+      ansible.builtin.copy:
+        dest: /etc/smartmontools/smartd.conf
+        content: |
+          # Managed by ansible/provision/08_smart.yml
+          DEVICESCAN -a -s (S/../.././02|L/../0[1-7]/7/00)
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart smartd
+
+    - name: Enable and start smartd
+      ansible.builtin.systemd_service:
+        name: smartd
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart smartd
+      ansible.builtin.systemd_service:
+        name: smartd
+        state: restarted

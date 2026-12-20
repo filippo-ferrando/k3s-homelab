@@ -7,3 +7,4 @@
 - import_playbook: provision/05_argocd.yml
 - import_playbook: provision/06_nfs.yml
 - import_playbook: provision/07_backups.yml
+- import_playbook: provision/08_smart.yml

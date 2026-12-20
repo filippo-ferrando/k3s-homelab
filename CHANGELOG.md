@@ -6,6 +6,18 @@ Newest first.
 
 ---
 
+## 2026-12-21: SMART disk monitoring
+
+**What**
+- `infrastructure/prometheus-smartctl-exporter`: `prometheus-smartctl-exporter` chart in `monitoring`, with ServiceMonitor, alert rules and the `storage/smartctl` Grafana dashboard.
+- `ansible/provision/08_smart.yml`: installs `smartmontools` on every node and configures `smartd` to schedule a short self-test daily at 02:00 and a long self-test on the first Sunday of the month at 00:00.
+
+**Why**
+- Drive failures on the nodes were only visible after the fact. The exporter exposes SMART health and attributes to Prometheus.
+- The exporter only reads SMART data and never starts a self-test, so the self-test log stays empty without a scheduler on the host. `smartd` is the native scheduler and needs no privileged pod.
+
+---
+
 ## 2026-12-02: k3s control-plane monitors disabled
 
 **What**
