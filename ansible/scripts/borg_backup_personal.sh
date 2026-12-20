@@ -7,33 +7,47 @@
 export BORG_REPO="${BORG_REPO:-/mnt/data/backup-casper}"
 export BORG_PASSCOMMAND="${BORG_PASSCOMMAND:-cat /home/magi/.bak_psw}"
 
+TARGET_DIR="/mnt/casper-data"
 PUSHGATEWAY_URL="https://pushgateway.internal.fferrando.cc"
 JOB_NAME="personal_files"
 INSTANCE_NAME=$(hostname)
 START_TIME=$(date +%s)
 
-borg create \
-  --verbose \
-  --filter AME \
-  --list \
-  --stats \
-  --show-rc \
-  --compression zstd \
-  --exclude '**/appdata_*' \
-  --exclude '/mnt/casper-data/git/ssh/ssh_host_*' \
-  '::{hostname}-{now:%Y-%m-%dT%H:%M:%S}' \
-  /mnt/casper-data
-CREATE_EXIT=$?
+# Abort if the NFS share is unmounted, empty, or hung (stale mount)
+if ! mountpoint -q "$TARGET_DIR" || ! timeout 10 test -n "$(ls -A "$TARGET_DIR" 2>/dev/null)"; then
+  echo "ERROR: ${TARGET_DIR} is not mounted, is empty, or is unresponsive. Aborting backup." >&2
+  CREATE_EXIT=2
+  PRUNE_EXIT=2
+  COMPACT_EXIT=2
+else
+  borg create \
+    --verbose \
+    --filter AME \
+    --list \
+    --stats \
+    --show-rc \
+    --compression zstd \
+    --exclude '**/appdata_*' \
+    --exclude '/mnt/casper-data/git/ssh/ssh_host_*' \
+    '::{hostname}-{now:%Y-%m-%dT%H:%M:%S}' \
+    "$TARGET_DIR"
+  CREATE_EXIT=$?
 
-borg prune \
-  --list \
-  --keep-daily=5 \
-  --keep-weekly=3 \
-  --keep-monthly=3
-PRUNE_EXIT=$?
+  if [ $CREATE_EXIT -eq 0 ]; then
+    borg prune \
+      --list \
+      --keep-daily=5 \
+      --keep-weekly=3 \
+      --keep-monthly=3
+    PRUNE_EXIT=$?
 
-borg compact
-COMPACT_EXIT=$?
+    borg compact
+    COMPACT_EXIT=$?
+  else
+    PRUNE_EXIT=2
+    COMPACT_EXIT=2
+  fi
+fi
 
 END_TIME=$(date +%s)
 DURATION=$((END_TIME - START_TIME))
