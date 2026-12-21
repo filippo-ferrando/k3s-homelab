@@ -12,6 +12,10 @@ serviceMonitor:
   # Match your kube-prometheus-stack release label if serviceMonitorSelectorNilUsesHelmValues is true
   # extraLabels:
   #   release: kube-prometheus-stack
+  # Use the node IP as instance instead of the pod IP, which changes on every pod restart
+  relabelings:
+    - sourceLabels: [__meta_kubernetes_pod_host_ip]
+      targetLabel: instance
 
 prometheusRules:
   enabled: true

@@ -26,7 +26,7 @@ ansible-playbook -i ansible/inventory.ini ansible/<playbook>.yml --ask-vault-pas
 | `05_argocd.yml` | first server | Bootstrap only: if Argo CD is missing, renders the chart from `infrastructure/argocd/` with local `helm` and applies it. Skipped once Argo CD exists, since it then manages itself. |
 | `06_nfs.yml` | all, `nfs_storage` | `nfs-utils` everywhere. On casper: exports (rw shares to the node IPs only, `/mnt/vault` read-only to `borg_backup`), the CNPG backup directory `/mnt/vault/data/backups/pg_db` (owner uid/gid 26, see `apps/database`), `nfs-server`, NFS closed to the rest of the LAN. |
 | `07_backups.yml` | `borg_backup` | Installs EPEL and `borgbackup`, sets the passphrase file (`/home/magi/.bak_psw`, never in Git) to `0600`, mounts `/mnt/vault` read-only at `/mnt/casper-data`, deploys `scripts/borg_backup_personal.sh` and its cron job. |
-| `08_smart.yml` | all | Installs `smartmontools` and writes `/etc/smartmontools/smartd.conf`: `smartd` monitors every drive and schedules SMART self-tests (short daily at 02:00, long on the first Sunday of the month at 00:00). `smartctl-exporter` reads the results. |
+| `08_smart.yml` | all | Installs `smartmontools` and writes `/etc/smartmontools/smartd.conf`: `smartd` monitors every drive and schedules SMART self-tests (short daily at 02:00, long on the first Sunday of the month at 00:00). `smartd` logs failed tests to the journal. |
 
 ## maintenance/
 

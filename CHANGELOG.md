@@ -9,7 +9,7 @@ Newest first.
 ## 2026-12-21: SMART disk monitoring
 
 **What**
-- `infrastructure/prometheus-smartctl-exporter`: `prometheus-smartctl-exporter` chart in `monitoring`, with ServiceMonitor, alert rules and the `storage/smartctl` Grafana dashboard.
+- `infrastructure/prometheus-smartctl-exporter`: `prometheus-smartctl-exporter` chart in `monitoring`, with ServiceMonitor (`instance` relabeled to the node IP), alert rules and the `storage/smartctl` Grafana dashboard.
 - `ansible/provision/08_smart.yml`: installs `smartmontools` on every node and configures `smartd` to schedule a short self-test daily at 02:00 and a long self-test on the first Sunday of the month at 00:00.
 
 **Why**

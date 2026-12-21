@@ -200,7 +200,7 @@ App folders share a convention: `namespace.yaml`, `deployment.yaml`, `service.ya
 | **descheduler** | Rebalances pods (duplicates, anti-affinity, utilization) via CronJob | `kubernetes-sigs.github.io/descheduler` | `kube-system` |
 | **kube-prometheus-stack** | Prometheus, Grafana, Alertmanager, node-exporter | `prometheus-community` | `monitoring` |
 | **Pushgateway** | Accepts metrics pushed from host jobs (Borg backups), persisted on a Longhorn volume | `prometheus-community` | `monitoring` |
-| **smartctl-exporter** | SMART health, attributes and self-test results of every node's drives (DaemonSet); self-tests scheduled on the hosts by `smartd` (`ansible/provision/08_smart.yml`) | `prometheus-community` | `monitoring` |
+| **smartctl-exporter** | SMART health and attributes of every node's drives (DaemonSet); self-tests scheduled on the hosts by `smartd` (`ansible/provision/08_smart.yml`) | `prometheus-community` | `monitoring` |
 | **Falco** | Runtime intrusion detection (modern eBPF) + Falcosidekick | `falcosecurity.github.io/charts` | `falco` |
 | **lastgasp** | Collects node kernel logs (`/dev/kmsg`, pstore) and journal lines (`warning` and above) so a node's last messages before a crash survive | own chart, Forgejo OCI registry | `lastgasp` |
 | **generic-device-plugin** | Hands `/dev/kmsg` to lastgasp agents as a resource, so they don't run privileged | raw manifest | `kube-system` |
