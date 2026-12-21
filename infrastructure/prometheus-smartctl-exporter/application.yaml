@@ -10,7 +10,7 @@ spec:
   sources:
     - repoURL: https://prometheus-community.github.io/helm-charts
       chart: prometheus-smartctl-exporter
-      targetRevision: 0.8.0
+      targetRevision: 0.20.1
       helm:
         valueFiles:
           - $values/infrastructure/prometheus-smartctl-exporter/values.yaml
