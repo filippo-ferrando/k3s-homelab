@@ -31,6 +31,7 @@ spec:
             runAsNonRoot: true
             # `ubuntu` user of the image; owns HOME and the containerbase tool directories
             runAsUser: 12021
+            runAsGroup: 12021
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -58,6 +59,7 @@ spec:
                       optional: true
               securityContext:
                 allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
                 capabilities:
                   drop: ["ALL"]
               resources:
@@ -73,10 +75,16 @@ spec:
                   readOnly: true
                 - name: tmp
                   mountPath: /tmp
+                # Tools installed at runtime; the entrypoint initializes the empty volume
+                - name: containerbase
+                  mountPath: /opt/containerbase
           volumes:
             - name: config
               configMap:
                 name: renovate-config
             - name: tmp
+              emptyDir:
+                sizeLimit: 5Gi
+            - name: containerbase
               emptyDir:
                 sizeLimit: 5Gi
