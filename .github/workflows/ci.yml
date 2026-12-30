@@ -97,7 +97,7 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install ansible-core==2.22.1
-      - run: ansible-galaxy collection install -r ansible/requirements.yml
+      - run: ansible-galaxy collection install --no-deps -r ansible/requirements.yml
       # --syntax-check needs no vault password and no connection to the nodes
       - run: |
           for p in ansible/site.yml ansible/patch_cluster.yml ansible/maintenance/prune_images.yml; do

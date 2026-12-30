@@ -1,8 +1,14 @@
 ---
 # Collections used by the playbooks. Install with:
-#   ansible-galaxy collection install -r ansible/requirements.yml
+#   ansible-galaxy collection install --no-deps -r ansible/requirements.yml
+# Sourced from GitHub release tags, so an outage of galaxy.ansible.com does not block CI.
+# --no-deps is required: dependency resolution contacts Galaxy even for git sources.
+# Dependencies must therefore be listed here if needed. Omitted on purpose:
+# community.library_inventory_filtering_v1 (community.general inventory plugins, not used in this repo).
 collections:
-  - name: ansible.posix
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
     version: 2.2.2
-  - name: community.general
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
     version: 14.1.0
