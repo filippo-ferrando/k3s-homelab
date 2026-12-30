@@ -14,7 +14,7 @@ Every app that needs Postgres gets its own role and database on this cluster. Th
 | `cluster.yaml` | 2 | CNPG `Cluster`: 3 instances with **required** anti-affinity (one per node), 15Gi each on `longhorn-single-replica` (CNPG replicates, so Longhorn doesn't need to), `primaryUpdateMethod: switchover` for zero-downtime rolling updates, PodMonitor enabled, `max_connections=300`, `shared_buffers=512MB`. Bootstraps a default `app_db`/`app_user`. |
 | `networkpolicy.yaml` | - | Ingress allowlist: instance-to-instance replication (also admits the backup Jobs, which run in this namespace); CNPG operator on 8000; Prometheus on 9187 (postgres exporter); 5432 only from the specific client pods (forgejo, hedgedoc, vaultwarden, jellyfin, librephoto-backend, lastgasp server, kubecraft manager). |
 | `backup_secret.yaml` | 0 | SealedSecret `backup-db-credentials` (`kubernetes.io/basic-auth`, user `backup`, random password), used by the `backup` role and the `pg-backup` CronJob. |
-| `backup_volume.yaml` | 0 | PV/PVC `pg-backups-nfs`: NFS `192.168.10.101:/mnt/vault/data/backups/pg_db`, `ReadWriteMany`, `Retain`. |
+| `backup_volume.yaml` | 0 | PV/PVC `pg-backups-nfs`: NFS `192.168.10.101:/mnt/vault/backups/pg_db`, `ReadWriteMany`, `Retain`. |
 | `backup_scripts.yaml` | 0 | ConfigMap `pg-backup-scripts` with `backup.sh` and `restore-test.sh`, mounted at `/scripts`. |
 | `backup_role.yaml` | 3 | `DatabaseRole` `backup`: login, member of `pg_read_all_data` (read-only on every database), connection limit 3. |
 | `backup_cronjob.yaml` | 5 | CronJob `pg-backup`: weekly dump of every database to the NFS PVC. |
@@ -39,7 +39,7 @@ CNPG's native backups were not used: the Barman Cloud plugin writes only to obje
 
 Both run outside the kured reboot window (01:00 to 05:00) as uid 26 under PSS `restricted`, with `concurrencyPolicy: Forbid` and no retries.
 
-**Layout on NFS** (`casper:/mnt/vault/data/backups/pg_db`):
+**Layout on NFS** (`casper:/mnt/vault/backups/pg_db`):
 
 ```
 2026-11-22T053000/
@@ -54,7 +54,7 @@ Both run outside the kured reboot window (01:00 to 05:00) as uid 26 under PSS `r
 
 Files are mode 0644 on purpose: Borg on magi reads `/mnt/vault` through a `root_squash` export as an unprivileged user, so every dump also gets a copy in the Borg repository. Any local user on casper can read the dumps.
 
-**Prerequisites:** the directory must exist and be owned by uid/gid 26 before the first sync (`ansible/provision/06_nfs.yml` creates it). kubelet fails the mount if it is missing, and `fsGroup` has no effect on NFS.
+**Prerequisites:** the directory must exist, be owned by uid/gid 26 and be exported to the node IPs before the first sync (`ansible/provision/06_nfs.yml` does all three). kubelet fails the mount with `No such file or directory` if the directory or its export is missing, and `fsGroup` has no effect on NFS.
 
 **Image and major version:** both CronJobs use the cluster's image, `ghcr.io/cloudnative-pg/postgresql:18.4-system-trixie`. `pg_dump` must be at least the server's major version, so bump these images together with a major upgrade of the cluster.
 

@@ -342,7 +342,7 @@ kubectl get cronjob -n database                           # LAST SCHEDULE / LAST
 List the backups (on casper, or from any pod that mounts `pg-backups-nfs`):
 
 ```bash
-ssh casper@192.168.10.101 'ls -l /mnt/vault/data/backups/pg_db/'
+ssh casper@192.168.10.101 'ls -l /mnt/vault/backups/pg_db/'
 ```
 
 ### Restore from a scheduled backup
@@ -379,7 +379,7 @@ Every database is owned by the role with the same name. Database, workload and A
 ```bash
 DB=forgejo
 TS=2026-11-22T053000                      # backup directory, see "List the backups"
-SRC=/mnt/vault/data/backups/pg_db/$TS
+SRC=/mnt/vault/backups/pg_db/$TS
 PRIMARY=$(kubectl get cluster homelab-db -n database -o jsonpath='{.status.currentPrimary}')
 ```
 

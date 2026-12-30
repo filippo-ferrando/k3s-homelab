@@ -28,6 +28,11 @@
       - path: /mnt/media
         clients: "{{ node_ips }}"
         options: "{{ cluster_rw_options }}"
+      # CNPG dumps only, not all of /mnt/vault/backups: the siblings are other machines' backups.
+      # The backup pods run as uid 26, so root_squash is fine here.
+      - path: /mnt/vault/backups/pg_db
+        clients: "{{ node_ips }}"
+        options: rw,sync,no_subtree_check,root_squash
       # Read-only source for the Borg backups; the backup runs as an unprivileged user
       - path: /mnt/vault
         clients: "{{ backup_ips }}"
@@ -50,7 +55,7 @@
     # uid/gid 26 is postgres in the CNPG image. 0755 so Borg (root_squash, unprivileged) can read it.
     - name: Create the Postgres backup directory
       ansible.builtin.file:
-        path: /mnt/vault/data/backups/pg_db
+        path: /mnt/vault/backups/pg_db
         state: directory
         owner: "26"
         group: "26"
