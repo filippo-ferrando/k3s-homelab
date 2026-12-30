@@ -37,7 +37,7 @@ CNPG's native backups were not used: the Barman Cloud plugin writes only to obje
 | `pg-backup` | Sunday 05:30 | Connects to `homelab-db-rw` as `backup` (TLS). Dumps the globals (`pg_dumpall --globals-only --no-role-passwords`) and every database listed in `pg_database` at run time (`pg_dump -Fc`), so new app databases are included with no change here. Each database is dumped from an exported snapshot, and the exact row count of every table is recorded in the same snapshot. Keeps the newest 8 backups. |
 | `pg-restore-test` | Sunday 06:30 | Takes the newest complete backup and checks its `SHA256SUMS`. Starts a throwaway Postgres in the pod (emptyDir, Unix socket only, no network) and restores the globals and every database. Fails if the backup is older than 8 days, if any `pg_restore` fails, if the set of databases differs, if a database other than `app_db` has no tables, or if any table's row count differs from the dump-time manifest. |
 
-Both run outside the kured reboot window (01:00 to 05:00) as uid 26 under PSS `restricted`, with `concurrencyPolicy: Forbid` and no retries.
+Both run outside the kured reboot window (01:00 to 05:00) as uid 26 under PSS `restricted`, with `concurrencyPolicy: Forbid` and no retries. Each requests 100m CPU and is limited to 1 CPU.
 
 **Layout on NFS** (`casper:/mnt/vault/backups/pg_db`):
 

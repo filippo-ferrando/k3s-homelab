@@ -72,7 +72,7 @@ kube-router applies the policy to a new pod about 20 seconds after it starts. Co
 | `namespace.yaml` | -3 | Namespace, PSS `privileged` for the DinD sidecar. |
 | `secrets.yaml` | 0 | SealedSecret `forgejo-runner-credentials`: `uuid` and `token` (runner identity) and `api-token` (Forgejo admin token for KEDA). Created by hand, see below. |
 | `config.yaml` | 0 | ConfigMap `forgejo-runner-config`: runner `config.yml` (capacity 1, label, external cache server, `docker_host` socket), also read by the cache server. The server connection is passed on the command line. |
-| `cache-server.yaml` | 3 | PVC (`longhorn-single-replica`, 20Gi), Deployment and Service `forgejo-runner-cache`: shared `actions/cache` server on 4001. |
+| `cache-server.yaml` | 3 | PVC (`longhorn-single-replica`, 20Gi), Deployment and Service `forgejo-runner-cache`: shared `actions/cache` server on 4001. Non-root (uid 1000), read-only root filesystem (only the PVC on `/cache` is writable), limited to 1 CPU and 256Mi. |
 | `scaledjob.yaml` | 5 | `TriggerAuthentication` `forgejo-runner-creds` and `ScaledJob` `forgejo-runner` (trigger `forgejo-runner`, global scope, label `docker`). |
 | `networkpolicy.yaml` | - | No ingress, except runner pods to the cache server on 4001. Egress to DNS, Forgejo on 3000, the cache server on 4001, the Traefik pods on 8443 (registry) and the public internet (not the LAN, nodes, pods or tailnet). Also applies to the CI job containers. |
 

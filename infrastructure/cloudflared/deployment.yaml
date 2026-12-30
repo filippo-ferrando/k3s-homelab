@@ -21,6 +21,7 @@ spec:
         # distroless :nonroot image; numeric uid so the kubelet can verify runAsNonRoot
         runAsNonRoot: true
         runAsUser: 65532
+        runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
       containers:
