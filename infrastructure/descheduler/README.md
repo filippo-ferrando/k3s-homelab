@@ -8,4 +8,4 @@
 
 | File | Wave | Description |
 |---|---|---|
-| `applications.yaml` | -1 | Argo CD Application for the `descheduler` chart, run as a CronJob every 2 hours. Uses the chart's default policy (RemoveDuplicates, inter-pod anti-affinity violations, LowNodeUtilization 20/50, plus the restart/taint/affinity/topology-spread plugins). |
+| `applications.yaml` | -1 | Argo CD Application for the `descheduler` chart, run as a CronJob every 2 hours. Uses the chart's default policy (RemoveDuplicates, inter-pod anti-affinity violations, LowNodeUtilization 20/50, plus the restart/taint/affinity/topology-spread plugins). Has the resources finalizer, so deleting this Application also deletes everything the chart deployed. |

@@ -105,6 +105,11 @@ flowchart LR
 
 Both roots use `directory.recurse: true`, so **any** manifest added under `infrastructure/` or `apps/` is picked up automatically, with no per-app Argo CD `Application` to register by hand. Helm-based components are themselves `Application` manifests inside those folders (multi-source, with `values.yaml` read from this repo). Both roots sync with `automated: {prune: true, selfHeal: true}`: drift is corrected automatically, and deleting a manifest from Git deletes the resource from the cluster.
 
+For Helm-based components, deleting the `Application` manifest removes the chart's resources only if the `Application` has the `resources-finalizer.argocd.argoproj.io` finalizer. Without it, the resources stay in the cluster as orphans.
+
+- **With the finalizer:** `descheduler`, `kured`, `keda`, `falco`, `pushgateway`, `lastgasp`, `smartctl-exporter`.
+- **Without it, on purpose:** `argocd`, `longhorn`, `cloudnative-pg`, `cert-manager`, `sealed-secrets`, `kubecraft`, `traefik`, `kube-prometheus-stack`. An accidental deletion could cascade to data, CRDs or keys, or take down ingress or monitoring, so remove their resources by hand.
+
 ### Sync-wave ordering
 
 Deployment order is controlled through `argocd.argoproj.io/sync-wave` annotations, since dependencies (CRDs, storage classes, secrets, databases) must exist before the things that consume them:
