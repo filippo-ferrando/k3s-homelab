@@ -18,7 +18,7 @@ Node kernel-log collector, deployed from its own Helm chart (`0.2.0`, app `v0.2.
 | `join_secret.yaml` | - | SealedSecret `lastgasp-join` (`token`): the enrollment token agents use to join the server. |
 | `certificate.yaml` | 2 | Certificate for `lastgasp.internal.fferrando.cc`. |
 | `db.yaml` | 3, 4 | CNPG `DatabaseRole` + `Database` `lastgasp`. |
-| `application.yaml` | 5 | Argo CD Application: chart `lastgasp` `0.2.0` from `git.fferrando.cc/rdfilippo`, with values from this repo. |
+| `application.yaml` | 5 | Argo CD Application: chart `lastgasp` `0.2.0` from `git.fferrando.cc/rdfilippo`, with values from this repo. Has the resources finalizer, so deleting this Application also deletes everything the chart deployed. |
 | `values.yaml` | - | Server: public URL, Postgres (`sslmode=require`), retention 720h or 2GiB (`retainBytes`), auth via the proxy header with trusted pod CIDR, forward secrecy required. Agent: not privileged (all caps dropped except `SYSLOG`, `IPC_LOCK`, `SYS_RESOURCE`), read-only rootfs, SELinux `spc_t`, gets `/dev/kmsg` through the `devic.es/kmsg` resource. Journal shipping enabled (`lastgasp-agent-journal` image, priority `warning`, 200 lines/s, `persistent: false`), memory limit 192Mi. ServiceMonitor and PrometheusRule enabled. |
 | `ingressroute.yaml` | 6 | Internal route to `lastgasp-http:8080`, excluding `/metrics`. |
 | `networkpolicy.yaml` | - | Server: UDP 5140 from agents only, TCP 8080 from Traefik and Prometheus; egress to DNS and CNPG. Agents: no ingress; egress to DNS and the server's UDP 5140 only. |

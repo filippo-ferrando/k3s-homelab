@@ -6,6 +6,16 @@ Newest first.
 
 ---
 
+## 2026-12-30: Cascading deletion for stateless Helm services
+
+**What**
+- Added `resources-finalizer.argocd.argoproj.io` to the `descheduler`, `kured`, `keda`, `falco`, `pushgateway` and `lastgasp` Applications.
+
+**Why**
+- Pruning an `Application` without the finalizer removes only the `Application` and leaves the chart's resources running as orphans. Components that hold data, CRDs or keys, plus `traefik` and `kube-prometheus-stack`, stay without it on purpose, see "GitOps" in `README.md`.
+
+---
+
 ## 2026-12-21: SMART disk monitoring
 
 **What**

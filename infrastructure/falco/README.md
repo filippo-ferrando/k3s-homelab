@@ -8,7 +8,7 @@
 
 | File | Wave | Description |
 |---|---|---|
-| `application.yaml` | 1 | Argo CD Application for the `falcosecurity/falco` chart, with values from this repo (multi-source `$values`). |
+| `application.yaml` | 1 | Argo CD Application for the `falcosecurity/falco` chart, with values from this repo (multi-source `$values`). Has the resources finalizer, so deleting this Application also deletes everything the chart deployed. |
 | `values.yaml` | - | `modern_ebpf` driver, control-plane tolerations, ServiceMonitors for Falco and Falcosidekick, resource limits, and custom rules that silence known-good behaviour (see below). |
 
 ## Testing a rule change
